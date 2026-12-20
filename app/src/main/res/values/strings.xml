@@ -54,6 +54,12 @@
     <string name="action_create_named_session_confirm">Create</string>
 
     <string name="action_toggle_soft_keyboard">Keyboard</string>
+    <string name="action_bubble_terminal">Terminal bubble</string>
+    <string name="action_open_bubble_terminal_fullscreen">Full screen</string>
+    <string name="action_close_bubble_terminal">Close bubble</string>
+    <string name="bubble_notification_channel_name">Terminal bubble</string>
+    <string name="bubble_notification_text">Tap to open the terminal bubble</string>
+    <string name="bubble_no_session_text">No terminal session found. Open Termux first.</string>
 
     <string name="msg_enabling_terminal_toolbar">Enabling Terminal Toolbar</string>
     <string name="msg_disabling_terminal_toolbar">Disabling Terminal Toolbar</string>

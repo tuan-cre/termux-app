@@ -74,6 +74,17 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <activity
+            android:name=".app.activities.BubbleTerminalActivity"
+            android:allowEmbedded="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|density|screenLayout|keyboard|keyboardHidden|navigation"
+            android:documentLaunchMode="always"
+            android:exported="false"
+            android:label="@string/application_name"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.TermuxActivity.DayNight.NoActionBar"
+            tools:targetApi="n" />
+
         <activity-alias
             android:name=".HomeActivity"
             android:exported="true"

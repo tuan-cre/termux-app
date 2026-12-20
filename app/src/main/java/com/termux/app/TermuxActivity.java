@@ -38,6 +38,7 @@ import android.widget.Toast;
 import com.termux.R;
 import com.termux.app.api.file.FileReceiverActivity;
 import com.termux.app.terminal.TermuxActivityRootView;
+import com.termux.app.terminal.TermuxBubbleNotification;
 import com.termux.app.terminal.TermuxTerminalSessionActivityClient;
 import com.termux.app.terminal.io.TermuxTerminalExtraKeys;
 import com.termux.shared.activities.ReportActivity;
@@ -269,6 +270,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setSettingsButtonView();
 
         setNewSessionButtonView();
+
+        setBubbleTerminalButtonView();
 
         setToggleKeyboardView();
 
@@ -602,6 +605,16 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 R.string.action_new_session_failsafe, text -> mTermuxTerminalSessionActivityClient.addNewSession(true, text),
                 -1, null, null);
             return true;
+        });
+    }
+
+    private void setBubbleTerminalButtonView() {
+        View bubbleButton = findViewById(R.id.bubble_terminal_button);
+        if (bubbleButton == null) return;
+        bubbleButton.setOnClickListener(v -> {
+            TermuxBubbleNotification.showBubbleNotification(TermuxActivity.this);
+            showToast(getString(R.string.bubble_notification_text), true);
+            getDrawer().closeDrawers();
         });
     }
 
