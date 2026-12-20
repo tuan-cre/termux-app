@@ -9,9 +9,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.Looper;
+import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Gravity;
@@ -21,9 +26,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.termux.R;
@@ -38,6 +47,7 @@ import com.termux.shared.data.IntentUtils;
 import com.termux.shared.android.PermissionUtils;
 import com.termux.shared.data.DataUtils;
 import com.termux.shared.termux.TermuxConstants;
+import com.termux.shared.termux.shell.command.runner.terminal.TermuxSession;
 import com.termux.shared.termux.TermuxConstants.TERMUX_APP.TERMUX_ACTIVITY;
 import com.termux.app.activities.HelpActivity;
 import com.termux.app.activities.SettingsActivity;
@@ -65,7 +75,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * A terminal emulator activity.
@@ -139,6 +151,12 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     TermuxSessionsListViewController mTermuxSessionListViewController;
 
     /**
+     * The session tabs bar views.
+     */
+    HorizontalScrollView mSessionTabsScrollView;
+    LinearLayout mSessionTabsContainer;
+
+    /**
      * The {@link TermuxActivity} broadcast receiver for various things like terminal style configuration changes.
      */
     private final BroadcastReceiver mTermuxActivityBroadcastReceiver = new TermuxActivityBroadcastReceiver();
@@ -188,6 +206,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private static final int CONTEXT_MENU_HELP_ID = 7;
     private static final int CONTEXT_MENU_SETTINGS_ID = 8;
     private static final int CONTEXT_MENU_REPORT_ID = 9;
+
+    private static final int SESSION_TAB_MENU_RENAME_ID = 1;
+    private static final int SESSION_TAB_MENU_KILL_ID = 2;
 
     private static final String ARG_TERMINAL_TOOLBAR_TEXT_INPUT = "terminal_toolbar_text_input";
     private static final String ARG_ACTIVITY_RECREATED = "activity_recreated";
@@ -250,6 +271,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setNewSessionButtonView();
 
         setToggleKeyboardView();
+
+        setSessionTabsView();
 
         registerForContextMenu(mTerminalView);
 
@@ -594,6 +617,139 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         });
     }
 
+    private void setSessionTabsView() {
+        mSessionTabsScrollView = findViewById(R.id.session_tabs_scroll_view);
+        mSessionTabsContainer = findViewById(R.id.session_tabs_container);
+
+        View newTabButton = findViewById(R.id.session_tab_new_button);
+        newTabButton.setOnClickListener(v -> mTermuxTerminalSessionActivityClient.addNewSession(false, null));
+        newTabButton.setOnLongClickListener(v -> {
+            TextInputDialogUtils.textInput(TermuxActivity.this, R.string.title_create_named_session, null,
+                R.string.action_create_named_session_confirm, text -> mTermuxTerminalSessionActivityClient.addNewSession(false, text),
+                R.string.action_new_session_failsafe, text -> mTermuxTerminalSessionActivityClient.addNewSession(true, text),
+                -1, null, null);
+            return true;
+        });
+    }
+
+    private int sessionTabDp(int dp) {
+        return Math.round(ViewUtils.dpToPx(this, dp));
+    }
+
+    private GradientDrawable makeSessionTabBackground(boolean isCurrent) {
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.RECTANGLE);
+        background.setCornerRadius(sessionTabDp(6));
+        background.setColor(isCurrent ? Color.rgb(33, 150, 243) : Color.rgb(38, 38, 38));
+        return background;
+    }
+
+    private void showSessionTabMenu(View anchor, TerminalSession session) {
+        if (session == null) return;
+
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(Menu.NONE, SESSION_TAB_MENU_RENAME_ID, Menu.NONE, R.string.action_rename_session);
+        MenuItem killItem = menu.getMenu().add(Menu.NONE, SESSION_TAB_MENU_KILL_ID, Menu.NONE,
+            getString(R.string.action_kill_process, session.getPid()));
+        killItem.setEnabled(session.isRunning());
+
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == SESSION_TAB_MENU_RENAME_ID) {
+                mTermuxTerminalSessionActivityClient.renameSession(session);
+            } else if (item.getItemId() == SESSION_TAB_MENU_KILL_ID) {
+                showKillSessionDialog(session);
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    public void refreshSessionTabs() {
+        if (mSessionTabsContainer == null || mTermuxService == null) return;
+
+        // Session list updates can be notified from background threads (e.g. plugin
+        // execution commands), but views may only be touched on the main thread
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mSessionTabsContainer.post(this::refreshSessionTabs);
+            return;
+        }
+
+        List<TermuxSession> sessions = mTermuxService.getTermuxSessions();
+        mSessionTabsContainer.removeAllViews();
+        if (sessions == null) return;
+
+        // Snapshot the sessions list since it may be modified from other threads
+        final List<TermuxSession> sessionsSnapshot;
+        synchronized (mTermuxService) {
+            sessionsSnapshot = new ArrayList<>(sessions);
+        }
+
+        TerminalSession currentSession = getCurrentSession();
+        View currentTabView = null;
+
+        for (int i = 0; i < sessionsSnapshot.size(); i++) {
+            TermuxSession termuxSession = sessionsSnapshot.get(i);
+            TerminalSession session = termuxSession != null ? termuxSession.getTerminalSession() : null;
+
+            String label;
+            if (session == null) {
+                label = "null session";
+            } else {
+                String displayName = !TextUtils.isEmpty(session.mSessionName) ? session.mSessionName : session.getTitle();
+                label = "[" + (i + 1) + "] " + (!TextUtils.isEmpty(displayName) ? displayName.trim() : "");
+            }
+
+            boolean isCurrent = session != null && session == currentSession;
+            boolean isRunning = session != null && session.isRunning();
+
+            TextView tabView = new TextView(this);
+            tabView.setText(label.trim());
+            tabView.setSingleLine(true);
+            tabView.setEllipsize(TextUtils.TruncateAt.END);
+            tabView.setGravity(Gravity.CENTER);
+            tabView.setTextSize(12);
+            tabView.setPadding(sessionTabDp(12), 0, sessionTabDp(12), 0);
+            tabView.setMinimumWidth(sessionTabDp(48));
+            tabView.setMaxWidth(sessionTabDp(180));
+            tabView.setContentDescription(label.trim());
+            tabView.setBackground(makeSessionTabBackground(isCurrent));
+
+            if (!isRunning && session != null)
+                tabView.setPaintFlags(tabView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+
+            int textColor;
+            if (session != null && !isRunning && session.getExitStatus() != 0)
+                textColor = Color.RED;
+            else
+                textColor = isCurrent ? Color.WHITE : Color.rgb(170, 170, 170);
+            tabView.setTextColor(textColor);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            int margin = sessionTabDp(3);
+            params.setMargins(margin, sessionTabDp(4), margin, sessionTabDp(4));
+            tabView.setLayoutParams(params);
+
+            final TerminalSession sessionToSelect = session;
+            tabView.setOnClickListener(v -> {
+                if (sessionToSelect != null)
+                    mTermuxTerminalSessionActivityClient.setCurrentSession(sessionToSelect);
+            });
+            tabView.setOnLongClickListener(v -> {
+                showSessionTabMenu(v, sessionToSelect);
+                return true;
+            });
+
+            mSessionTabsContainer.addView(tabView);
+            if (isCurrent) currentTabView = tabView;
+        }
+
+        if (currentTabView != null && mSessionTabsScrollView != null) {
+            final View tabToScrollTo = currentTabView;
+            mSessionTabsScrollView.post(() -> mSessionTabsScrollView.smoothScrollTo((int) tabToScrollTo.getX(), 0));
+        }
+    }
+
 
 
 
@@ -856,7 +1012,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
 
     public void termuxSessionListNotifyUpdated() {
-        mTermuxSessionListViewController.notifyDataSetChanged();
+        if (mTermuxSessionListViewController != null)
+            mTermuxSessionListViewController.notifyDataSetChanged();
+        refreshSessionTabs();
     }
 
     public boolean isVisible() {
