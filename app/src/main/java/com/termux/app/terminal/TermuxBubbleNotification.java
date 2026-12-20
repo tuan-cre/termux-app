@@ -15,7 +15,7 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 
 import com.termux.R;
-import com.termux.app.activities.BubbleTerminalActivity;
+import com.termux.app.BubbleTerminalActivity;
 import com.termux.shared.logger.Logger;
 
 import java.util.Collections;

@@ -75,7 +75,7 @@
         </activity>
 
         <activity
-            android:name=".app.activities.BubbleTerminalActivity"
+            android:name=".app.BubbleTerminalActivity"
             android:allowEmbedded="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|density|screenLayout|keyboard|keyboardHidden|navigation"
             android:documentLaunchMode="always"

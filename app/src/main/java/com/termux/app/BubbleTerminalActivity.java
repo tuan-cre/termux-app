@@ -1,4 +1,4 @@
-package com.termux.app.activities;
+package com.termux.app;
 
 import android.content.ComponentName;
 import android.content.Intent;
@@ -20,8 +20,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.termux.R;
-import com.termux.app.TermuxActivity;
-import com.termux.app.TermuxService;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences;
 import com.termux.shared.termux.shell.command.runner.terminal.TermuxSession;
