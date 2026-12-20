@@ -88,7 +88,8 @@ public final class TermuxBubbleNotification {
                 .setShortLabel("Termux")
                 .setLongLabel("Termux terminal")
                 .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
-                .setCategories(Collections.singleton("com.termux.category.BUBBLE_TERMINAL"))
+                .setCategories(Collections.singleton(
+                    com.termux.shared.termux.TermuxConstants.TERMUX_PACKAGE_NAME + ".category.BUBBLE_TERMINAL"))
                 .setIntent(new Intent(Intent.ACTION_DEFAULT))
                 .setLongLived(true)
                 .build();
