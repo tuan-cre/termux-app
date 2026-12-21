@@ -25,6 +25,17 @@
             tools:text="[1] ~/projects" />
 
         <TextView
+            android:id="@+id/bubble_terminal_settings_button"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground"
+            android:contentDescription="@string/action_open_settings"
+            android:gravity="center"
+            android:text="⚙"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+        <TextView
             android:id="@+id/bubble_terminal_fullscreen_button"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"

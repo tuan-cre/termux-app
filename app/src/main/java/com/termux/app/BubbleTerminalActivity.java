@@ -91,6 +91,10 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
 
         findViewById(R.id.bubble_terminal_close_button).setOnClickListener(v -> finish());
 
+        findViewById(R.id.bubble_terminal_settings_button).setOnClickListener(v ->
+            startActivity(new Intent(BubbleTerminalActivity.this,
+                com.termux.app.activities.SettingsActivity.class)));
+
         findViewById(R.id.bubble_terminal_fullscreen_button).setOnClickListener(v -> {
             // Launching with NEW_TASK collapses the bubble and opens the
             // full TermuxActivity (with tabs, drawer and extra keys) instead
@@ -119,7 +123,7 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
         super.onResume();
         mPollHandler.removeCallbacks(mPollRunnable);
         mPollHandler.post(mPollRunnable);
-        if (mTerminalView != null && (mPreferences == null || mPreferences.shouldBubbleAutoKeyboard()))
+        if (mTerminalView != null && mPreferences != null && mPreferences.shouldBubbleAutoKeyboard())
             mTerminalView.postDelayed(mShowKeyboardRunnable, 400);
     }
 
