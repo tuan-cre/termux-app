@@ -14,6 +14,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -48,9 +49,13 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
 
     private TerminalView mTerminalView;
     private TextView mTitleView;
+    private HorizontalScrollView mSessionTabsScrollView;
+    private LinearLayout mSessionTabsContainer;
     private TermuxService mTermuxService;
+    private TermuxAppSharedPreferences mPreferences;
     private TerminalSession mCurrentSession;
     private String mLastHeaderText;
+    private String mLastTabsSignature;
     private boolean mBound;
 
     private final Handler mPollHandler = new Handler(Looper.getMainLooper());
@@ -70,7 +75,12 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_bubble_terminal);
 
+        mPreferences = TermuxAppSharedPreferences.build(this);
         mTitleView = findViewById(R.id.bubble_terminal_title);
+        mSessionTabsScrollView = findViewById(R.id.bubble_session_tabs_scroll_view);
+        mSessionTabsContainer = findViewById(R.id.bubble_session_tabs_container);
+        if (mSessionTabsScrollView != null && mPreferences != null && !mPreferences.shouldBubbleShowTabs())
+            mSessionTabsScrollView.setVisibility(View.GONE);
         mTerminalView = findViewById(R.id.bubble_terminal_view);
         mTerminalView.setTerminalViewClient(new BubbleTerminalViewClient());
 
@@ -104,7 +114,7 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
         super.onResume();
         mPollHandler.removeCallbacks(mPollRunnable);
         mPollHandler.post(mPollRunnable);
-        if (mTerminalView != null)
+        if (mTerminalView != null && (mPreferences == null || mPreferences.shouldBubbleAutoKeyboard()))
             mTerminalView.postDelayed(mShowKeyboardRunnable, 400);
     }
 
@@ -171,6 +181,66 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
         mTerminalView.attachSession(session);
         mTerminalView.requestFocus();
         updateBackgroundColor();
+        // Remember the selection so the full-screen activity resumes the same session
+        if (mPreferences != null)
+            mPreferences.setCurrentSession(session.mHandle);
+    }
+
+    private void refreshSessionTabs(List<TerminalSession> sessions) {
+        if (mSessionTabsContainer == null || mSessionTabsScrollView == null) return;
+        if (mPreferences != null && !mPreferences.shouldBubbleShowTabs()) return;
+
+        StringBuilder signature = new StringBuilder();
+        for (TerminalSession session : sessions) {
+            signature.append(session.mHandle).append('|')
+                .append(session.mSessionName != null ? session.mSessionName : "").append('|')
+                .append(session.getTitle() != null ? session.getTitle() : "").append('|')
+                .append(session.isRunning()).append('|')
+                .append(session == mCurrentSession).append(';');
+        }
+        String newSignature = signature.toString();
+        if (newSignature.equals(mLastTabsSignature)) return;
+        mLastTabsSignature = newSignature;
+
+        mSessionTabsContainer.removeAllViews();
+        View currentTabView = null;
+
+        for (int i = 0; i < sessions.size(); i++) {
+            final TerminalSession session = sessions.get(i);
+            String displayName = !TextUtils.isEmpty(session.mSessionName) ? session.mSessionName : session.getTitle();
+            String label = "[" + (i + 1) + "] " + (!TextUtils.isEmpty(displayName) ? displayName.trim() : "");
+
+            boolean isCurrent = session == mCurrentSession;
+
+            TextView tabView = new TextView(this);
+            tabView.setText(label.trim());
+            tabView.setSingleLine(true);
+            tabView.setEllipsize(TextUtils.TruncateAt.END);
+            tabView.setGravity(Gravity.CENTER);
+            tabView.setTextSize(12);
+            tabView.setTextColor(isCurrent ? Color.WHITE : Color.rgb(170, 170, 170));
+            tabView.setPadding(dp(12), 0, dp(12), 0);
+            tabView.setMinimumWidth(dp(48));
+            tabView.setMaxWidth(dp(160));
+            tabView.setContentDescription(label.trim());
+            tabView.setBackgroundColor(isCurrent ? Color.rgb(33, 150, 243) : Color.rgb(38, 38, 38));
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            int margin = dp(3);
+            params.setMargins(margin, dp(4), margin, dp(4));
+            tabView.setLayoutParams(params);
+
+            tabView.setOnClickListener(v -> attachSession(session));
+
+            mSessionTabsContainer.addView(tabView);
+            if (isCurrent) currentTabView = tabView;
+        }
+
+        if (currentTabView != null) {
+            final View tabToScrollTo = currentTabView;
+            mSessionTabsScrollView.post(() -> mSessionTabsScrollView.smoothScrollTo((int) tabToScrollTo.getX(), 0));
+        }
     }
 
     private void pollCurrentSession() {
@@ -197,6 +267,7 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
         }
 
         updateHeader(sessionsSnapshot);
+        refreshSessionTabs(sessionsSnapshot);
         mTerminalView.onScreenUpdated();
     }
 
@@ -231,6 +302,12 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
     private void setupExtraKeys() {
         LinearLayout container = findViewById(R.id.bubble_terminal_extra_keys_container);
         if (container == null) return;
+
+        if (mPreferences != null && !mPreferences.shouldBubbleShowExtraKeys()) {
+            View scrollView = findViewById(R.id.bubble_terminal_extra_keys_scroll_view);
+            if (scrollView != null) scrollView.setVisibility(View.GONE);
+            return;
+        }
 
         String[] labels = {"ESC", "TAB", "↑", "↓", "←", "→", "PGUP", "PGDN", "HOME", "END", "^C", "^D", "^Z", "^L", "|"};
         byte[][] sequences = {

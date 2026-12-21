@@ -258,4 +258,75 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
         SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_CRASH_REPORT_NOTIFICATIONS_ENABLED, value, false);
     }
 
+
+
+    public boolean shouldShowSessionTabs() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_SHOW_SESSION_TABS, TERMUX_APP.DEFAULT_VALUE_SHOW_SESSION_TABS);
+    }
+
+    public void setShowSessionTabs(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_SHOW_SESSION_TABS, value, false);
+    }
+
+
+
+    public boolean isBubbleTerminalEnabled() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_TERMINAL_ENABLED, TERMUX_APP.DEFAULT_VALUE_BUBBLE_TERMINAL_ENABLED);
+    }
+
+    public void setBubbleTerminalEnabled(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_TERMINAL_ENABLED, value, false);
+    }
+
+
+
+    public boolean shouldBubbleAutoShowOnExit() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_AUTO_SHOW_ON_EXIT, TERMUX_APP.DEFAULT_VALUE_BUBBLE_AUTO_SHOW_ON_EXIT);
+    }
+
+    public void setBubbleAutoShowOnExit(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_AUTO_SHOW_ON_EXIT, value, false);
+    }
+
+
+
+    public boolean shouldBubbleShowTabs() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_SHOW_TABS, TERMUX_APP.DEFAULT_VALUE_BUBBLE_SHOW_TABS);
+    }
+
+    public void setBubbleShowTabs(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_SHOW_TABS, value, false);
+    }
+
+
+
+    public boolean shouldBubbleShowExtraKeys() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_SHOW_EXTRA_KEYS, TERMUX_APP.DEFAULT_VALUE_BUBBLE_SHOW_EXTRA_KEYS);
+    }
+
+    public void setBubbleShowExtraKeys(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_SHOW_EXTRA_KEYS, value, false);
+    }
+
+
+
+    public boolean shouldBubbleAutoKeyboard() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_AUTO_KEYBOARD, TERMUX_APP.DEFAULT_VALUE_BUBBLE_AUTO_KEYBOARD);
+    }
+
+    public void setBubbleAutoKeyboard(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_AUTO_KEYBOARD, value, false);
+    }
+
+
+
+    public int getBubbleHeightPercent() {
+        int value = SharedPreferenceUtils.getIntStoredAsString(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_HEIGHT_PERCENT, TERMUX_APP.DEFAULT_VALUE_BUBBLE_HEIGHT_PERCENT);
+        return DataUtils.clamp(value, 30, 100);
+    }
+
+    public void setBubbleHeightPercent(int value) {
+        SharedPreferenceUtils.setIntStoredAsString(mSharedPreferences, TERMUX_APP.KEY_BUBBLE_HEIGHT_PERCENT, DataUtils.clamp(value, 30, 100), false);
+    }
+
 }

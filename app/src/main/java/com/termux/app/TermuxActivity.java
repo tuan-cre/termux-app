@@ -341,6 +341,20 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         if (mTermuxTerminalViewClient != null)
             mTermuxTerminalViewClient.onResume();
 
+        // Re-apply tabs/bubble settings in case they were changed in Settings
+        applySessionTabsVisibility();
+        applyBubbleButtonVisibility();
+        refreshSessionTabs();
+        if (mPreferences != null && !mPreferences.isBubbleTerminalEnabled())
+            TermuxBubbleNotification.dismissBubbleNotification(this);
+
+        // If a different session was selected in the terminal bubble, switch to it
+        if (mTermuxTerminalSessionActivityClient != null && mTermuxService != null) {
+            TerminalSession storedSession = mTermuxTerminalSessionActivityClient.getCurrentStoredSessionOrLast();
+            if (storedSession != null && storedSession != getCurrentSession())
+                mTermuxTerminalSessionActivityClient.setCurrentSession(storedSession);
+        }
+
         // Check if a crash happened on last run of the app or if a plugin crashed and show a
         // notification with the crash details if it did
         TermuxCrashUtils.notifyAppCrashFromCrashLogFile(this, LOG_TAG);
@@ -368,6 +382,15 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         unregisterTermuxActivityBroadcastReceiver();
         getDrawer().closeDrawers();
+
+        // Post the floating terminal bubble when the user switches away from
+        // the app, so the terminal stays one tap away over other apps.
+        // Skipped when finishing (back press) so closing Termux stays quiet.
+        if (!isFinishing() && mPreferences != null && mPreferences.isBubbleTerminalEnabled()
+            && mPreferences.shouldBubbleAutoShowOnExit() && mTermuxService != null
+            && !mTermuxService.isTermuxSessionsEmpty()) {
+            TermuxBubbleNotification.showBubbleNotification(this);
+        }
     }
 
     @Override
@@ -616,6 +639,38 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
             showToast(getString(R.string.bubble_notification_text), true);
             getDrawer().closeDrawers();
         });
+        applyBubbleButtonVisibility();
+    }
+
+    private void applyBubbleButtonVisibility() {
+        View bubbleButton = findViewById(R.id.bubble_terminal_button);
+        if (bubbleButton == null || mPreferences == null) return;
+        bubbleButton.setVisibility(mPreferences.isBubbleTerminalEnabled() ? View.VISIBLE : View.GONE);
+    }
+
+    private void applySessionTabsVisibility() {
+        if (mSessionTabsScrollView == null || mSessionTabsContainer == null
+            || mPreferences == null) return;
+
+        View newTabButton = findViewById(R.id.session_tab_new_button);
+        DrawerLayout drawer = findViewById(R.id.drawer_layout);
+        boolean showTabs = mPreferences.shouldShowSessionTabs();
+
+        mSessionTabsScrollView.setVisibility(showTabs ? View.VISIBLE : View.GONE);
+        if (newTabButton != null)
+            newTabButton.setVisibility(showTabs ? View.VISIBLE : View.GONE);
+
+        if (drawer != null && drawer.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+            RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) drawer.getLayoutParams();
+            if (showTabs) {
+                params.addRule(RelativeLayout.BELOW, R.id.session_tabs_scroll_view);
+                params.addRule(RelativeLayout.ALIGN_PARENT_TOP, 0);
+            } else {
+                params.addRule(RelativeLayout.BELOW, 0);
+                params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE);
+            }
+            drawer.setLayoutParams(params);
+        }
     }
 
     private void setToggleKeyboardView() {
@@ -643,6 +698,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 -1, null, null);
             return true;
         });
+
+        applySessionTabsVisibility();
     }
 
     private int sessionTabDp(int dp) {

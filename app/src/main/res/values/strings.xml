@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!DOCTYPE resources [
-    <!ENTITY TERMUX_PACKAGE_NAME "com.tuancre.termuxdev">
-    <!ENTITY TERMUX_APP_NAME "Termux Dev">
-    <!ENTITY TERMUX_API_APP_NAME "Termux Dev:API">
-    <!ENTITY TERMUX_BOOT_APP_NAME "Termux Dev:Boot">
-    <!ENTITY TERMUX_FLOAT_APP_NAME "Termux Dev:Float">
-    <!ENTITY TERMUX_STYLING_APP_NAME "Termux Dev:Styling">
-    <!ENTITY TERMUX_TASKER_APP_NAME "Termux Dev:Tasker">
-    <!ENTITY TERMUX_WIDGET_APP_NAME "Termux Dev:Widget">
+    <!ENTITY TERMUX_PACKAGE_NAME "com.termux">
+    <!ENTITY TERMUX_APP_NAME "Termux">
+    <!ENTITY TERMUX_API_APP_NAME "Termux:API">
+    <!ENTITY TERMUX_BOOT_APP_NAME "Termux:Boot">
+    <!ENTITY TERMUX_FLOAT_APP_NAME "Termux:Float">
+    <!ENTITY TERMUX_STYLING_APP_NAME "Termux:Styling">
+    <!ENTITY TERMUX_TASKER_APP_NAME "Termux:Tasker">
+    <!ENTITY TERMUX_WIDGET_APP_NAME "Termux:Widget">
     ]>
 
 <resources>
@@ -209,6 +209,72 @@
                 <string name="termux_terminal_view_terminal_margin_adjustment_on">Terminal margin adjustment will be enabled.
                     It should be enabled to try to fix the issue where soft keyboard covers part of extra keys/terminal view.
                     If it causes screen flickering on your devices, then disable it. (Default)</string>
+
+
+        <!-- Session Tabs and Terminal Bubble Preferences -->
+        <string name="termux_tabs_bubble_preferences_title">Session Tabs &amp; Terminal Bubble</string>
+        <string name="termux_tabs_bubble_preferences_summary">Preferences for session tabs bar and floating terminal bubble</string>
+
+            <!-- Session Tabs Category -->
+            <string name="termux_session_tabs_header">Session Tabs</string>
+
+                <!-- Show Session Tabs -->
+                <string name="termux_show_session_tabs_title">Show Session Tabs Bar</string>
+                <string name="termux_show_session_tabs_off">Session tabs bar above the terminal will be hidden.</string>
+                <string name="termux_show_session_tabs_on">Session tabs bar above the terminal will be shown so sessions can be switched, created, renamed and killed by tapping them. (Default)</string>
+
+            <!-- Terminal Bubble Category -->
+            <string name="termux_terminal_bubble_header">Terminal Bubble</string>
+
+                <!-- Bubble Terminal Enabled -->
+                <string name="termux_bubble_terminal_enabled_title">Terminal Bubble Enabled</string>
+                <string name="termux_bubble_terminal_enabled_off">The floating terminal bubble will be disabled and its notification dismissed.</string>
+                <string name="termux_bubble_terminal_enabled_on">A chat-style bubble for the terminal will be available. It floats over other apps when you switch away from &amp;TERMUX_APP_NAME;. Android must also allow bubbles and notifications for &amp;TERMUX_APP_NAME; in system settings. (Default)</string>
+
+                <!-- Bubble Auto Show On Exit -->
+                <string name="termux_bubble_auto_show_on_exit_title">Show Bubble When Leaving App</string>
+                <string name="termux_bubble_auto_show_on_exit_off">The bubble will only be shown manually from the drawer or these settings.</string>
+                <string name="termux_bubble_auto_show_on_exit_on">The bubble notification will be posted automatically when you switch to another app. (Default)</string>
+
+                <!-- Bubble Show Tabs -->
+                <string name="termux_bubble_show_tabs_title">Show Session Tabs In Bubble</string>
+                <string name="termux_bubble_show_tabs_off">The bubble will not show a session tabs bar.</string>
+                <string name="termux_bubble_show_tabs_on">The bubble will show a tabs bar to switch between sessions. (Default)</string>
+
+                <!-- Bubble Show Extra Keys -->
+                <string name="termux_bubble_show_extra_keys_title">Show Extra Keys In Bubble</string>
+                <string name="termux_bubble_show_extra_keys_off">The bubble will not show the extra keys strip.</string>
+                <string name="termux_bubble_show_extra_keys_on">The bubble will show ESC, TAB, arrow and control key shortcuts. (Default)</string>
+
+                <!-- Bubble Auto Keyboard -->
+                <string name="termux_bubble_auto_keyboard_title">Auto Keyboard In Bubble</string>
+                <string name="termux_bubble_auto_keyboard_off">The soft keyboard will not be shown automatically when the bubble is expanded.</string>
+                <string name="termux_bubble_auto_keyboard_on">The soft keyboard will be shown automatically when the bubble is expanded. (Default)</string>
+
+                <!-- Bubble Height Percent -->
+                <string name="termux_bubble_height_percent_title">Bubble Height</string>
+                <string name="termux_bubble_height_percent_summary">Expanded bubble height: %s</string>
+
+                <!-- Bubble Actions -->
+                <string name="termux_bubble_show_now_title">Show Terminal Bubble Now</string>
+                <string name="termux_bubble_show_now_summary">Post the bubble notification now. Expand it from the notification shade to get the floating bubble.</string>
+                <string name="termux_bubble_open_android_settings_title">Android Bubble Settings</string>
+                <string name="termux_bubble_open_android_settings_summary">Open Android settings to allow bubbles and notifications for &amp;TERMUX_APP_NAME;.</string>
+                <string name="msg_bubble_enabled_first">Enable Terminal Bubble first</string>
+
+    <string-array name="termux_bubble_height_entries">
+        <item>40% of screen</item>
+        <item>55% of screen</item>
+        <item>70% of screen</item>
+        <item>85% of screen</item>
+    </string-array>
+
+    <string-array name="termux_bubble_height_entry_values">
+        <item>40</item>
+        <item>55</item>
+        <item>70</item>
+        <item>85</item>
+    </string-array>
 
 
 

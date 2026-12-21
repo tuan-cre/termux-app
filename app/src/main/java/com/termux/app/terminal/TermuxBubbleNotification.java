@@ -17,6 +17,7 @@ import androidx.core.graphics.drawable.IconCompat;
 import com.termux.R;
 import com.termux.app.BubbleTerminalActivity;
 import com.termux.shared.logger.Logger;
+import com.termux.shared.termux.settings.preferences.TermuxAppSharedPreferences;
 
 import java.util.Collections;
 
@@ -34,8 +35,12 @@ public final class TermuxBubbleNotification {
     private TermuxBubbleNotification() {
     }
 
-    public static void showBubbleNotification(Context context) {
+    public static boolean showBubbleNotification(Context context) {
         try {
+            TermuxAppSharedPreferences preferences = TermuxAppSharedPreferences.build(context);
+            if (preferences != null && !preferences.isBubbleTerminalEnabled())
+                return false;
+
             setupNotificationChannel(context);
             publishBubbleShortcut(context);
 
@@ -45,9 +50,15 @@ public final class TermuxBubbleNotification {
 
             IconCompat bubbleIcon = IconCompat.createWithResource(context, R.mipmap.ic_launcher);
 
+            int heightPercent = preferences != null ? preferences.getBubbleHeightPercent() : 70;
+            // BubbleMetadata desired height is in dp
+            float screenHeightDp = context.getResources().getDisplayMetrics().heightPixels
+                / context.getResources().getDisplayMetrics().density;
+            int desiredHeightDp = Math.round(screenHeightDp * (heightPercent / 100f));
+
             NotificationCompat.BubbleMetadata bubbleMetadata = new NotificationCompat.BubbleMetadata.Builder(
                 bubblePendingIntent, bubbleIcon)
-                .setDesiredHeight(400)
+                .setDesiredHeight(desiredHeightDp)
                 .build();
 
             Person termuxPerson = new Person.Builder()
@@ -65,6 +76,7 @@ public final class TermuxBubbleNotification {
                 .setColor(0xFF607D8B)
                 .setContentTitle("Termux")
                 .setContentText(context.getString(R.string.bubble_notification_text))
+                .addPerson(termuxPerson)
                 // If bubbles are disabled for the app, tapping the notification
                 // still opens the terminal activity as a normal activity
                 .setContentIntent(bubblePendingIntent)
@@ -73,12 +85,23 @@ public final class TermuxBubbleNotification {
                 .setStyle(messagingStyle)
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setOnlyAlertOnce(true);
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(false);
 
             NotificationManagerCompat.from(context).notify(BUBBLE_NOTIFICATION_ID, builder.build());
+            return true;
         } catch (Exception e) {
             Logger.logStackTraceWithMessage(LOG_TAG, "Failed to show terminal bubble notification", e);
             Logger.showToast(context, "Failed to show terminal bubble. Make sure notifications and bubbles are allowed for Termux in Android Settings.", true);
+            return false;
+        }
+    }
+
+    public static void dismissBubbleNotification(Context context) {
+        try {
+            NotificationManagerCompat.from(context).cancel(BUBBLE_NOTIFICATION_ID);
+        } catch (Exception e) {
+            Logger.logStackTraceWithMessage(LOG_TAG, "Failed to dismiss terminal bubble notification", e);
         }
     }
 
@@ -109,8 +132,10 @@ public final class TermuxBubbleNotification {
 
         NotificationChannel channel = new NotificationChannel(BUBBLE_CHANNEL_ID,
             context.getString(R.string.bubble_notification_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(context.getString(R.string.bubble_notification_text));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+            channel.setAllowBubbles(true);
         notificationManager.createNotificationChannel(channel);
     }
 

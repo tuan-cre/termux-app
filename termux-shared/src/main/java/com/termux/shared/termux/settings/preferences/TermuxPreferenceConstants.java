@@ -69,6 +69,13 @@ package com.termux.shared.termux.settings.preferences;
  * - 0.16.0 (2022-06-11)
  *      - Added following to `TERMUX_APP`:
  *          `KEY_APP_SHELL_NUMBER_SINCE_BOOT` and `KEY_TERMINAL_SESSION_NUMBER_SINCE_BOOT`.
+ *
+ * - 0.17.0 (2026-12-21)
+ *      - Added following to `TERMUX_APP`:
+ *          `KEY_SHOW_SESSION_TABS`, `KEY_BUBBLE_TERMINAL_ENABLED`,
+ *          `KEY_BUBBLE_AUTO_SHOW_ON_EXIT`, `KEY_BUBBLE_SHOW_TABS`,
+ *          `KEY_BUBBLE_SHOW_EXTRA_KEYS`, `KEY_BUBBLE_AUTO_KEYBOARD` and
+ *          `KEY_BUBBLE_HEIGHT_PERCENT`.
  */
 
 import com.termux.shared.shell.command.ExecutionCommand;
@@ -179,6 +186,51 @@ public final class TermuxPreferenceConstants {
          */
         public static final String KEY_CRASH_REPORT_NOTIFICATIONS_ENABLED = "crash_report_notifications_enabled";
         public static final boolean DEFAULT_VALUE_CRASH_REPORT_NOTIFICATIONS_ENABLED = true;
+
+
+        /**
+         * Defines the key for whether the session tabs bar above the terminal is shown or not.
+         */
+        public static final String KEY_SHOW_SESSION_TABS = "show_session_tabs";
+        public static final boolean DEFAULT_VALUE_SHOW_SESSION_TABS = true;
+
+        /**
+         * Defines the key for whether the floating terminal bubble (Android chat bubble) is enabled or not.
+         */
+        public static final String KEY_BUBBLE_TERMINAL_ENABLED = "bubble_terminal_enabled";
+        public static final boolean DEFAULT_VALUE_BUBBLE_TERMINAL_ENABLED = true;
+
+        /**
+         * Defines the key for whether the terminal bubble is posted automatically when the
+         * app is left (activity stopped), so it floats over other apps.
+         */
+        public static final String KEY_BUBBLE_AUTO_SHOW_ON_EXIT = "bubble_auto_show_on_exit";
+        public static final boolean DEFAULT_VALUE_BUBBLE_AUTO_SHOW_ON_EXIT = true;
+
+        /**
+         * Defines the key for whether session tabs are shown inside the terminal bubble or not.
+         */
+        public static final String KEY_BUBBLE_SHOW_TABS = "bubble_show_tabs";
+        public static final boolean DEFAULT_VALUE_BUBBLE_SHOW_TABS = true;
+
+        /**
+         * Defines the key for whether the extra keys strip is shown inside the terminal bubble or not.
+         */
+        public static final String KEY_BUBBLE_SHOW_EXTRA_KEYS = "bubble_show_extra_keys";
+        public static final boolean DEFAULT_VALUE_BUBBLE_SHOW_EXTRA_KEYS = true;
+
+        /**
+         * Defines the key for whether the soft keyboard is shown automatically when the
+         * terminal bubble is expanded or not.
+         */
+        public static final String KEY_BUBBLE_AUTO_KEYBOARD = "bubble_auto_keyboard";
+        public static final boolean DEFAULT_VALUE_BUBBLE_AUTO_KEYBOARD = true;
+
+        /**
+         * Defines the key for the expanded terminal bubble height as a percent of the screen height.
+         */
+        public static final String KEY_BUBBLE_HEIGHT_PERCENT = "bubble_height_percent";
+        public static final int DEFAULT_VALUE_BUBBLE_HEIGHT_PERCENT = 70;
 
     }
 

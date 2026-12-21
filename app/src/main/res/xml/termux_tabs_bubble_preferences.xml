@@ -1,0 +1,72 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:key="session_tabs"
+        app:title="@string/termux_session_tabs_header">
+
+        <SwitchPreferenceCompat
+            app:key="show_session_tabs"
+            app:summaryOff="@string/termux_show_session_tabs_off"
+            app:summaryOn="@string/termux_show_session_tabs_on"
+            app:title="@string/termux_show_session_tabs_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="terminal_bubble"
+        app:title="@string/termux_terminal_bubble_header">
+
+        <SwitchPreferenceCompat
+            app:key="bubble_terminal_enabled"
+            app:summaryOff="@string/termux_bubble_terminal_enabled_off"
+            app:summaryOn="@string/termux_bubble_terminal_enabled_on"
+            app:title="@string/termux_bubble_terminal_enabled_title" />
+
+        <SwitchPreferenceCompat
+            app:key="bubble_auto_show_on_exit"
+            app:summaryOff="@string/termux_bubble_auto_show_on_exit_off"
+            app:summaryOn="@string/termux_bubble_auto_show_on_exit_on"
+            app:title="@string/termux_bubble_auto_show_on_exit_title" />
+
+        <SwitchPreferenceCompat
+            app:key="bubble_show_tabs"
+            app:summaryOff="@string/termux_bubble_show_tabs_off"
+            app:summaryOn="@string/termux_bubble_show_tabs_on"
+            app:title="@string/termux_bubble_show_tabs_title" />
+
+        <SwitchPreferenceCompat
+            app:key="bubble_show_extra_keys"
+            app:summaryOff="@string/termux_bubble_show_extra_keys_off"
+            app:summaryOn="@string/termux_bubble_show_extra_keys_on"
+            app:title="@string/termux_bubble_show_extra_keys_title" />
+
+        <SwitchPreferenceCompat
+            app:key="bubble_auto_keyboard"
+            app:summaryOff="@string/termux_bubble_auto_keyboard_off"
+            app:summaryOn="@string/termux_bubble_auto_keyboard_on"
+            app:title="@string/termux_bubble_auto_keyboard_title" />
+
+        <ListPreference
+            app:key="bubble_height_percent"
+            app:defaultValue="70"
+            app:entries="@array/termux_bubble_height_entries"
+            app:entryValues="@array/termux_bubble_height_entry_values"
+            app:summary="@string/termux_bubble_height_percent_summary"
+            app:title="@string/termux_bubble_height_percent_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            app:key="bubble_show_now"
+            app:persistent="false"
+            app:summary="@string/termux_bubble_show_now_summary"
+            app:title="@string/termux_bubble_show_now_title" />
+
+        <Preference
+            app:key="bubble_open_android_settings"
+            app:persistent="false"
+            app:summary="@string/termux_bubble_open_android_settings_summary"
+            app:title="@string/termux_bubble_open_android_settings_title" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
