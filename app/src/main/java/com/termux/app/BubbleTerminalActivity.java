@@ -83,6 +83,11 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
             mSessionTabsScrollView.setVisibility(View.GONE);
         mTerminalView = findViewById(R.id.bubble_terminal_view);
         mTerminalView.setTerminalViewClient(new BubbleTerminalViewClient());
+        // Create the terminal renderer/font before the first layout, otherwise
+        // TerminalView.updateSize() crashes on a null renderer while no session
+        // is attached yet (mirrors TermuxTerminalViewClient.onCreate()).
+        mTerminalView.setTextSize(mPreferences != null ? mPreferences.getFontSize()
+            : TermuxAppSharedPreferences.getDefaultFontSizes(this)[0]);
 
         findViewById(R.id.bubble_terminal_close_button).setOnClickListener(v -> finish());
 
