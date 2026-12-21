@@ -188,6 +188,11 @@
                 <string name="termux_soft_keyboard_enabled_off">Soft keyboard will be disabled.</string>
                 <string name="termux_soft_keyboard_enabled_on">Soft keyboard will be enabled. (Default)</string>
 
+                <!-- Auto Show Soft Keyboard -->
+                <string name="termux_auto_show_soft_keyboard_title">Auto Show Soft Keyboard</string>
+                <string name="termux_auto_show_soft_keyboard_off">Soft keyboard will not be shown automatically when Termux starts or resumes. Tap the terminal to show it. (Default)</string>
+                <string name="termux_auto_show_soft_keyboard_on">Soft keyboard will be shown automatically when Termux starts or resumes.</string>
+
                 <!-- Soft Keyboard Only If No Hardware-->
                 <string name="termux_soft_keyboard_enabled_only_if_no_hardware_title">Soft Keyboard Only If No Hardware</string>
                 <string name="termux_soft_keyboard_enabled_only_if_no_hardware_off">Soft keyboard will be enabled even if

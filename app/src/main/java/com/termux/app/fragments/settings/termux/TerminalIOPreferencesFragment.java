@@ -60,6 +60,9 @@ class TerminalIOPreferencesDataStore extends PreferenceDataStore {
             case "soft_keyboard_enabled_only_if_no_hardware":
                 mPreferences.setSoftKeyboardEnabledOnlyIfNoHardware(value);
                 break;
+            case "auto_show_soft_keyboard":
+                mPreferences.setAutoShowSoftKeyboard(value);
+                break;
             default:
                 break;
         }
@@ -74,6 +77,8 @@ class TerminalIOPreferencesDataStore extends PreferenceDataStore {
                 return mPreferences.isSoftKeyboardEnabled();
             case "soft_keyboard_enabled_only_if_no_hardware":
                 return mPreferences.isSoftKeyboardEnabledOnlyIfNoHardware();
+            case "auto_show_soft_keyboard":
+                return mPreferences.shouldAutoShowSoftKeyboard();
             default:
                 return false;
         }

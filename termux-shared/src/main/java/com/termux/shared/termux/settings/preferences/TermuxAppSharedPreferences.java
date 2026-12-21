@@ -112,6 +112,16 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
 
 
 
+    public boolean shouldAutoShowSoftKeyboard() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_AUTO_SHOW_SOFT_KEYBOARD, TERMUX_APP.DEFAULT_VALUE_AUTO_SHOW_SOFT_KEYBOARD);
+    }
+
+    public void setAutoShowSoftKeyboard(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_AUTO_SHOW_SOFT_KEYBOARD, value, false);
+    }
+
+
+
     public boolean shouldKeepScreenOn() {
         return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_KEEP_SCREEN_ON, TERMUX_APP.DEFAULT_VALUE_KEEP_SCREEN_ON);
     }

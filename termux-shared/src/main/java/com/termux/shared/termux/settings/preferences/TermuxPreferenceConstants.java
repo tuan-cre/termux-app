@@ -72,7 +72,7 @@ package com.termux.shared.termux.settings.preferences;
  *
  * - 0.17.0 (2026-12-21)
  *      - Added following to `TERMUX_APP`:
- *          `KEY_SHOW_SESSION_TABS`, `KEY_BUBBLE_TERMINAL_ENABLED`,
+ *          `KEY_AUTO_SHOW_SOFT_KEYBOARD`, `KEY_SHOW_SESSION_TABS`, `KEY_BUBBLE_TERMINAL_ENABLED`,
  *          `KEY_BUBBLE_AUTO_SHOW_ON_EXIT`, `KEY_BUBBLE_SHOW_TABS`,
  *          `KEY_BUBBLE_SHOW_EXTRA_KEYS`, `KEY_BUBBLE_AUTO_KEYBOARD` and
  *          `KEY_BUBBLE_HEIGHT_PERCENT`.
@@ -123,6 +123,13 @@ public final class TermuxPreferenceConstants {
          */
         public static final String KEY_SOFT_KEYBOARD_ENABLED_ONLY_IF_NO_HARDWARE = "soft_keyboard_enabled_only_if_no_hardware";
         public static final boolean DEFAULT_VALUE_KEY_SOFT_KEYBOARD_ENABLED_ONLY_IF_NO_HARDWARE = false;
+
+        /**
+         * Defines the key for whether the soft keyboard is automatically shown when the
+         * terminal activity is started or resumed. Tapping the terminal still shows it.
+         */
+        public static final String KEY_AUTO_SHOW_SOFT_KEYBOARD = "auto_show_soft_keyboard";
+        public static final boolean DEFAULT_VALUE_AUTO_SHOW_SOFT_KEYBOARD = false;
 
 
         /**

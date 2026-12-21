@@ -595,8 +595,11 @@ public class TermuxTerminalViewClient extends TermuxTerminalViewClientBase {
             // Clear any previous flags to disable soft keyboard in case setting updated
             KeyboardUtils.clearDisableSoftKeyboardFlags(mActivity);
 
-            // If soft keyboard is to be hidden on startup
-            if (isStartup && mActivity.getProperties().shouldSoftKeyboardBeHiddenOnStartup()) {
+            // If soft keyboard is to be hidden on startup, either by termux.properties
+            // or by the Auto Show Soft Keyboard preference being disabled (default).
+            // Tapping the terminal still shows the soft keyboard.
+            if (isStartup && (mActivity.getProperties().shouldSoftKeyboardBeHiddenOnStartup()
+                || !mActivity.getPreferences().shouldAutoShowSoftKeyboard())) {
                 Logger.logVerbose(LOG_TAG, "Hiding soft keyboard on startup");
                 // Required to keep keyboard hidden when Termux app is switched back from another app
                 KeyboardUtils.setSoftKeyboardAlwaysHiddenFlags(mActivity);
