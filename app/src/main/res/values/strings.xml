@@ -248,8 +248,8 @@
 
                 <!-- Bubble Auto Keyboard -->
                 <string name="termux_bubble_auto_keyboard_title">Auto Keyboard In Bubble</string>
-                <string name="termux_bubble_auto_keyboard_off">The soft keyboard will not be shown automatically when the bubble is expanded.</string>
-                <string name="termux_bubble_auto_keyboard_on">The soft keyboard will be shown automatically when the bubble is expanded. (Default)</string>
+                <string name="termux_bubble_auto_keyboard_off">The soft keyboard will not be shown automatically when the bubble is expanded. Tap the terminal in the bubble to toggle the keyboard. (Default)</string>
+                <string name="termux_bubble_auto_keyboard_on">The soft keyboard will be shown automatically when the bubble is expanded.</string>
 
                 <!-- Bubble Height Percent -->
                 <string name="termux_bubble_height_percent_title">Bubble Height</string>

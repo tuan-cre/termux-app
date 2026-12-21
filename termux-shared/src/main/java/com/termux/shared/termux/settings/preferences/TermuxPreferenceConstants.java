@@ -224,7 +224,7 @@ public final class TermuxPreferenceConstants {
          * terminal bubble is expanded or not.
          */
         public static final String KEY_BUBBLE_AUTO_KEYBOARD = "bubble_auto_keyboard";
-        public static final boolean DEFAULT_VALUE_BUBBLE_AUTO_KEYBOARD = true;
+        public static final boolean DEFAULT_VALUE_BUBBLE_AUTO_KEYBOARD = false;
 
         /**
          * Defines the key for the expanded terminal bubble height as a percent of the screen height.

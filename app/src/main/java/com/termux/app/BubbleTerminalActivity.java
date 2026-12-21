@@ -361,7 +361,13 @@ public class BubbleTerminalActivity extends AppCompatActivity implements Service
 
         @Override
         public void onSingleTapUp(MotionEvent e) {
-            KeyboardUtils.showSoftKeyboard(BubbleTerminalActivity.this, mTerminalView);
+            // Toggle the keyboard on tap: the IME overlays the floating bubble
+            // window instead of resizing it like in full-screen, so showing it
+            // unconditionally would hide the prompt and the extra keys strip.
+            if (KeyboardUtils.areDisableSoftKeyboardFlagsSet(BubbleTerminalActivity.this))
+                KeyboardUtils.hideSoftKeyboard(BubbleTerminalActivity.this, mTerminalView);
+            else
+                KeyboardUtils.toggleSoftKeyboard(BubbleTerminalActivity.this);
         }
 
         @Override
