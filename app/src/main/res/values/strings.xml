@@ -229,7 +229,7 @@
                 <!-- Bubble Terminal Enabled -->
                 <string name="termux_bubble_terminal_enabled_title">Terminal Bubble Enabled</string>
                 <string name="termux_bubble_terminal_enabled_off">The floating terminal bubble will be disabled and its notification dismissed.</string>
-                <string name="termux_bubble_terminal_enabled_on">A chat-style bubble for the terminal will be available. It floats over other apps when you switch away from &amp;TERMUX_APP_NAME;. Android must also allow bubbles and notifications for &amp;TERMUX_APP_NAME; in system settings. (Default)</string>
+                <string name="termux_bubble_terminal_enabled_on">A chat-style bubble for the terminal will be available. It floats over other apps when you switch away from &TERMUX_APP_NAME;. Android must also allow bubbles and notifications for &TERMUX_APP_NAME; in system settings. (Default)</string>
 
                 <!-- Bubble Auto Show On Exit -->
                 <string name="termux_bubble_auto_show_on_exit_title">Show Bubble When Leaving App</string>
@@ -259,7 +259,7 @@
                 <string name="termux_bubble_show_now_title">Show Terminal Bubble Now</string>
                 <string name="termux_bubble_show_now_summary">Post the bubble notification now. Expand it from the notification shade to get the floating bubble.</string>
                 <string name="termux_bubble_open_android_settings_title">Android Bubble Settings</string>
-                <string name="termux_bubble_open_android_settings_summary">Open Android settings to allow bubbles and notifications for &amp;TERMUX_APP_NAME;.</string>
+                <string name="termux_bubble_open_android_settings_summary">Open Android settings to allow bubbles and notifications for &TERMUX_APP_NAME;.</string>
                 <string name="msg_bubble_enabled_first">Enable Terminal Bubble first</string>
 
     <string-array name="termux_bubble_height_entries">

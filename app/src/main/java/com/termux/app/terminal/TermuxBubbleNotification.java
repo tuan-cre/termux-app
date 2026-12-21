@@ -45,8 +45,9 @@ public final class TermuxBubbleNotification {
             publishBubbleShortcut(context);
 
             Intent bubbleIntent = new Intent(context, BubbleTerminalActivity.class);
+            // Bubble PendingIntents must be mutable or the system rejects the notification
             PendingIntent bubblePendingIntent = PendingIntent.getActivity(context, 0, bubbleIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
 
             IconCompat bubbleIcon = IconCompat.createWithResource(context, R.mipmap.ic_launcher);
 
